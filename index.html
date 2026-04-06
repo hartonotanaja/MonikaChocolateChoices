@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monika Chocolate Pickup</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Josefin+Sans:wght@200;300;400&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --dark:    #3C2110;
+  --medium:  #512D15;
+  --cream:   #B0947C;
+  --paper:   #F5EDE0;
+  --paper-d: #EAE0D0;
+  --ink:     #1E1008;
+  --ink-m:   #5C3A1E;
+  --ink-s:   #9A7A5A;
+  --gold:    #8A6830;
+  --rule:    rgba(90,55,20,0.15);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Josefin Sans', sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ── paper grain ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+/* ══════════════════════════════
+   HEADER BAND
+══════════════════════════════ */
+.header-band {
+  display: flex;
+  height: 6px;
+}
+.hb-dark   { flex: 1; background: var(--dark); }
+.hb-medium { flex: 1; background: var(--medium); }
+.hb-cream  { flex: 1; background: var(--cream); }
+
+/* ══════════════════════════════
+   HERO
+══════════════════════════════ */
+.hero {
+  padding: 72px 72px 64px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 48px;
+  border-bottom: 1px solid var(--rule);
+  opacity: 0;
+  animation: fadeUp 1s ease 0.1s both;
+}
+
+.hero-left {}
+
+.hero-script {
+  font-family: 'Pinyon Script', cursive;
+  font-size: 1.4rem;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+  display: block;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.3s both;
+}
+
+.hero-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: clamp(2.6rem, 5vw, 4.8rem);
+  font-weight: 700;
+  line-height: 1.0;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.hero-title span {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--medium);
+}
+
+.hero-subtitle {
+  margin-top: 18px;
+  font-size: 0.68rem;
+  letter-spacing: 0.45em;
+  color: var(--ink-s);
+  text-transform: uppercase;
+  font-weight: 300;
+}
+
+.hero-right {
+  text-align: right;
+  flex-shrink: 0;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.5s both;
+}
+
+.hero-tagline {
+  font-family: 'Libre Baskerville', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink-m);
+  line-height: 1.8;
+  max-width: 240px;
+  margin-left: auto;
+  margin-bottom: 20px;
+}
+
+.hero-meta {
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  color: var(--ink-s);
+  line-height: 2;
+}
+
+/* ══════════════════════════════
+   THREE PANEL DISPLAY
+══════════════════════════════ */
+.triptych {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  min-height: 55vh;
+  border-bottom: 1px solid var(--rule);
+  opacity: 0;
+  animation: fadeIn 1.2s ease 0.7s both;
+}
+
+.panel {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: flex 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+
+.panel-inner {
+  position: absolute; inset: 0;
+  transition: transform 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.panel:hover .panel-inner { transform: scale(1.04); }
+
+/* light sheen */
+.panel-inner::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg,
+    rgba(255,255,255,0.08) 0%,
+    transparent 45%,
+    rgba(0,0,0,0.2) 100%);
+  pointer-events: none;
+}
+
+.panel + .panel { border-left: 1px solid rgba(255,255,255,0.08); }
+
+/* floating label */
+.panel-label {
+  position: absolute;
+  bottom: 32px; left: 28px; right: 28px;
+  z-index: 2;
+  transform: translateY(8px);
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.panel:hover .panel-label { opacity: 1; transform: translateY(0); }
+
+.panel-label-name {
+  font-family: 'Libre Baskerville', serif;
+  font-style: italic;
+  font-size: 1.3rem;
+  color: rgba(245,237,224,0.95);
+  text-shadow: 0 1px 16px rgba(0,0,0,0.5);
+  margin-bottom: 4px;
+}
+.panel-label-hex {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: rgba(245,237,224,0.65);
+  font-weight: 300;
+}
+
+/* corner number */
+.panel-num {
+  position: absolute;
+  top: 22px; left: 24px;
+  font-family: 'Pinyon Script', cursive;
+  font-size: 2.5rem;
+  color: rgba(255,255,255,0.15);
+  line-height: 1;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ══════════════════════════════
+   DETAIL CARDS
+══════════════════════════════ */
+.cards {
+  padding: 80px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 260px 1fr auto;
+  align-items: stretch;
+  border: 1px solid var(--rule);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-16px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.card.visible { opacity: 1; transform: translateX(0); }
+.card + .card { margin-top: 3px; }
+
+.card-swatch {
+  position: relative;
+  min-height: 160px;
+  overflow: hidden;
+  transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+.card:hover .card-swatch { transform: scale(1.03); }
+.card-swatch::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(to right, rgba(0,0,0,0.12), transparent 50%);
+  pointer-events: none;
+}
+
+.card-swatch-no {
+  position: absolute;
+  bottom: 12px; right: 14px;
+  font-family: 'Pinyon Script', cursive;
+  font-size: 3.5rem;
+  color: rgba(255,255,255,0.18);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.card-body {
+  padding: 28px 36px;
+  background: var(--paper);
+  border-left: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card-tag {
+  font-size: 0.58rem;
+  letter-spacing: 0.38em;
+  color: var(--ink-s);
+  text-transform: uppercase;
+  font-weight: 300;
+  margin-bottom: 8px;
+}
+
+.card-name {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 4px;
+  line-height: 1.1;
+}
+
+.card-name em { font-style: italic; color: var(--ink-m); }
+
+.card-hex-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 20px;
+}
+.card-dot {
+  width: 16px; height: 16px; border-radius: 2px;
+  border: 1px solid var(--rule); flex-shrink: 0;
+}
+.card-hex {
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  color: var(--ink-s);
+  font-weight: 300;
+}
+
+.card-pills {
+  display: flex; flex-wrap: wrap; gap: 5px;
+}
+
+.pill {
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  padding: 4px 11px;
+  font-weight: 300;
+  border-radius: 1px;
+}
+.pill-r { background: #F0E0D8; color: #6A2010; border: 1px solid #DFC0B0; }
+.pill-y { background: #F0ECD8; color: #6A5010; border: 1px solid #DFD0A0; }
+.pill-b { background: #D8E8F0; color: #103858; border: 1px solid #B0CCDE; }
+.pill-t { background: var(--paper-d); color: var(--ink-m); border: 1px solid var(--rule); }
+.pill-over { background: #F8E8D8; color: #8A3010; border: 1px solid #E0B898; }
+
+/* right: accuracy panel */
+.card-acc {
+  width: 120px;
+  background: var(--paper-d);
+  border-left: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 20px;
+  flex-shrink: 0;
+}
+
+.acc-ring {
+  position: relative;
+  width: 64px; height: 64px;
+}
+.acc-ring svg { transform: rotate(-90deg); }
+.acc-ring-bg { fill: none; stroke: var(--rule); stroke-width: 3; }
+.acc-ring-fill {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 163;
+  stroke-dashoffset: 163;
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.16,1,0.3,1) 0.3s;
+}
+.card.visible .acc-ring-fill { stroke-dashoffset: var(--dash-offset); }
+
+.acc-pct {
+  position: absolute;
+  inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Libre Baskerville', serif;
+  font-size: 0.78rem;
+  color: var(--ink-m);
+  font-style: italic;
+}
+
+.acc-label {
+  font-size: 0.55rem;
+  letter-spacing: 0.22em;
+  color: var(--ink-s);
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ══════════════════════════════
+   RECIPE TABLE
+══════════════════════════════ */
+.table-wrap {
+  padding: 0 72px 100px;
+  max-width: 900px;
+}
+
+.table-header {
+  margin-bottom: 36px;
+  display: flex; align-items: baseline; gap: 20px;
+  flex-wrap: wrap;
+}
+
+.table-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 1.7rem;
+  font-weight: 400;
+  color: var(--ink);
+}
+.table-title em { font-style: italic; color: var(--ink-m); }
+
+.table-note {
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  color: var(--ink-s);
+  font-weight: 300;
+}
+
+.tbl-rule {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 28px;
+}
+.tbl-rule span { flex: 1; height: 1px; background: var(--rule); }
+.tbl-rule .diamond {
+  width: 6px; height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg); flex-shrink: 0;
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+thead tr { border-bottom: 1px solid var(--gold); }
+thead th {
+  font-size: 0.58rem;
+  letter-spacing: 0.28em;
+  color: var(--gold);
+  font-weight: 300;
+  padding: 0 12px 12px;
+  text-align: center;
+  text-transform: uppercase;
+}
+thead th:nth-child(2) { text-align: left; }
+
+tbody tr {
+  border-bottom: 1px solid var(--rule);
+  transition: background 0.2s;
+}
+tbody tr:hover { background: rgba(90,55,20,0.04); }
+tbody td { padding: 14px 12px; vertical-align: middle; }
+
+.t-no {
+  font-family: 'Pinyon Script', cursive;
+  font-size: 1.6rem;
+  color: var(--gold);
+  text-align: center;
+  width: 36px;
+  line-height: 1;
+}
+.t-name {
+  min-width: 160px;
+  display: flex; align-items: center; gap: 12px;
+}
+.t-sw { width: 28px; height: 28px; border-radius: 2px; flex-shrink: 0; box-shadow: 0 1px 5px rgba(0,0,0,0.15); }
+.t-nm { font-family: 'Libre Baskerville', serif; font-style: italic; font-size: 0.95rem; color: var(--ink); }
+.t-v { text-align: center; font-size: 0.85rem; font-weight: 300; }
+.t-r { color: #7A2010; } .t-y { color: #7A5010; } .t-b { color: #103878; }
+.t-tot { font-weight: 400; color: var(--ink); }
+.t-over { color: #AA3010; font-weight: 600; }
+.t-acc-cell { text-align: center; }
+.t-acc-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  font-weight: 400;
+}
+.badge-100 { background: rgba(60,120,40,0.12); color: #3C7828; border: 1px solid rgba(60,120,40,0.25); }
+.badge-99  { background: rgba(90,120,40,0.12); color: #5A7828; border: 1px solid rgba(90,120,40,0.25); }
+
+/* ══════════════════════════════
+   FOOTER
+══════════════════════════════ */
+.footer-band {
+  display: flex;
+  height: 4px;
+}
+.fb-cream  { flex: 1; background: var(--cream); }
+.fb-medium { flex: 1; background: var(--medium); }
+.fb-dark   { flex: 1; background: var(--dark); }
+
+footer {
+  padding: 36px 72px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--rule);
+}
+
+.footer-brand {
+  font-family: 'Pinyon Script', cursive;
+  font-size: 1.8rem;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+.footer-center {
+  font-family: 'Libre Baskerville', serif;
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--ink-s);
+  text-align: center;
+  line-height: 1.8;
+}
+
+.footer-right {
+  font-size: 0.58rem;
+  letter-spacing: 0.28em;
+  color: var(--ink-s);
+  text-align: right;
+  line-height: 2;
+  text-transform: uppercase;
+}
+
+/* ══════════════════════════════
+   ANIMATIONS
+══════════════════════════════ */
+@keyframes fadeUp  { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:none; } }
+@keyframes fadeIn  { from { opacity:0; } to { opacity:1; } }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; padding: 48px 32px 40px; }
+  .hero-right { text-align: left; }
+  .triptych { grid-template-columns: 1fr; min-height: auto; }
+  .panel { height: 30vw; min-height: 140px; }
+  .cards, .table-wrap { padding-left: 28px; padding-right: 28px; }
+  .card { grid-template-columns: 140px 1fr; }
+  .card-acc { display: none; }
+  footer { flex-direction: column; text-align: center; padding: 28px; }
+  .footer-right { text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- top band -->
+<div class="header-band">
+  <div class="hb-dark"></div>
+  <div class="hb-medium"></div>
+  <div class="hb-cream"></div>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<header class="hero">
+  <div class="hero-left">
+    <span class="hero-script">Monika</span>
+    <h1 class="hero-title">Chocolate<br><span>Pickup</span></h1>
+    <p class="hero-subtitle">Candle Color Collection &nbsp;·&nbsp; Three Tones &nbsp;·&nbsp; 0.01g Precision</p>
+  </div>
+  <div class="hero-right">
+    <p class="hero-tagline">From the depth of dark cacao to the warmth of cream — three tones, one story.</p>
+    <div class="hero-meta">
+      Calibrated dye model &nbsp;·&nbsp; γ = 0.80<br>
+      Beer-Lambert · Physical scan verified
+    </div>
+  </div>
+</header>
+
+<!-- ═══ TRIPTYCH ═══ -->
+<section class="triptych" id="triptych"></section>
+
+<!-- ═══ CARDS ═══ -->
+<section class="cards" id="cards"></section>
+
+<!-- ═══ TABLE ═══ -->
+<section class="table-wrap">
+  <div class="table-header">
+    <h2 class="table-title">Dye <em>Recipes</em></h2>
+    <span class="table-note">0.01g increments &nbsp;·&nbsp; no total gram limit</span>
+  </div>
+  <div class="tbl-rule">
+    <span></span><div class="diamond"></div><span></span><div class="diamond"></div><span></span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th></th>
+        <th>Color</th>
+        <th>Red (g)</th>
+        <th>Yellow (g)</th>
+        <th>Blue (g)</th>
+        <th>Total (g)</th>
+        <th>Accuracy</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <p style="margin-top:16px;font-size:0.7rem;color:var(--ink-s);font-weight:300;letter-spacing:0.05em;line-height:1.8;">
+    ⚠ &nbsp;Dark Chocolate (3.39g) and Light Brown (2.87g) exceed 1.00g — required for deep color fidelity.
+    &nbsp;·&nbsp; All quantities per 100g candle wax.
+  </p>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<div class="footer-band">
+  <div class="fb-cream"></div>
+  <div class="fb-medium"></div>
+  <div class="fb-dark"></div>
+</div>
+<footer>
+  <div class="footer-brand">Monika</div>
+  <div class="footer-center">
+    Chocolate Pickup &nbsp;·&nbsp; Three-tone candle color series<br>
+    Calibrated Beer-Lambert model &nbsp;·&nbsp; Scan-verified accuracy
+  </div>
+  <div class="footer-right">
+    Internal Review<br>
+    Confidential
+  </div>
+</footer>
+
+<script>
+const COLORS = [
+  {
+    no: 1, name: "Dark Chocolate", hex: "3C2110",
+    r: 1.44, y: 1.03, b: 0.92,
+    dist: 0.0,
+    desc: "The deepest tier — rich, bitter dark cacao."
+  },
+  {
+    no: 2, name: "Light Brown", hex: "512D15",
+    r: 1.23, y: 0.94, b: 0.70,
+    dist: 0.0,
+    desc: "A warm milk chocolate — smooth and full-bodied."
+  },
+  {
+    no: 3, name: "Cream", hex: "B0947C",
+    r: 0.29, y: 0.26, b: 0.23,
+    dist: 1.0,
+    desc: "The lightest note — soft, buttery white chocolate warmth."
+  },
+];
+
+function br(hex) {
+  return (parseInt(hex.slice(0,2),16)*299 + parseInt(hex.slice(2,4),16)*587 + parseInt(hex.slice(4,6),16)*114) / 1000;
+}
+
+// ── Triptych
+const trip = document.getElementById('triptych');
+COLORS.forEach(c => {
+  const el = document.createElement('div');
+  el.className = 'panel';
+  el.innerHTML = `
+    <div class="panel-inner" style="background:#${c.hex}"></div>
+    <div class="panel-num">${c.no}</div>
+    <div class="panel-label">
+      <div class="panel-label-name">${c.name}</div>
+      <div class="panel-label-hex">#${c.hex}</div>
+    </div>`;
+  trip.appendChild(el);
+});
+
+// ── Cards
+const cardsEl = document.getElementById('cards');
+COLORS.forEach(c => {
+  const total = +(c.r+c.y+c.b).toFixed(2);
+  const over  = total > 1.0;
+  const acc   = c.dist === 0 ? 100 : 99;
+  // ring: circumference = 2π×26 ≈ 163, dashoffset = 163*(1-acc/100)
+  const offset = (163 * (1 - acc/100)).toFixed(1);
+
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `
+    <div class="card-swatch" style="background:#${c.hex}">
+      <div class="card-swatch-no">${c.no}</div>
+    </div>
+    <div class="card-body">
+      <div>
+        <div class="card-tag">No. 0${c.no} &nbsp;/&nbsp; Chocolate Series</div>
+        <div class="card-name">${c.name}</div>
+        <div class="card-hex-row">
+          <div class="card-dot" style="background:#${c.hex}"></div>
+          <span class="card-hex">#${c.hex}</span>
+        </div>
+        <p style="font-size:0.78rem;color:var(--ink-s);line-height:1.75;margin-bottom:18px;font-weight:300;">${c.desc}</p>
+      </div>
+      <div class="card-pills">
+        <span class="pill pill-r">R &nbsp;${c.r.toFixed(2)}g</span>
+        <span class="pill pill-y">Y &nbsp;${c.y.toFixed(2)}g</span>
+        <span class="pill pill-b">B &nbsp;${c.b.toFixed(2)}g</span>
+        <span class="pill ${over?'pill-over':'pill-t'}">${total.toFixed(2)}g total${over?' ⚠':''}</span>
+      </div>
+    </div>
+    <div class="card-acc">
+      <div class="acc-ring">
+        <svg viewBox="0 0 64 64" width="64" height="64">
+          <circle class="acc-ring-bg" cx="32" cy="32" r="26"/>
+          <circle class="acc-ring-fill" cx="32" cy="32" r="26"
+            style="--dash-offset:${offset}"/>
+        </svg>
+        <div class="acc-pct">${acc}%</div>
+      </div>
+      <div class="acc-label">Model<br>Accuracy</div>
+    </div>`;
+  cardsEl.appendChild(el);
+});
+
+// ── Table
+const tbody = document.getElementById('tbody');
+COLORS.forEach(c => {
+  const total = +(c.r+c.y+c.b).toFixed(2);
+  const over  = total > 1.0;
+  const acc   = c.dist === 0 ? '100%' : '~99%';
+  const badgeCls = c.dist === 0 ? 'badge-100' : 'badge-99';
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="t-no">${c.no}</td>
+    <td>
+      <div class="t-name">
+        <div class="t-sw" style="background:#${c.hex}"></div>
+        <span class="t-nm">${c.name}</span>
+      </div>
+    </td>
+    <td class="t-v t-r">${c.r.toFixed(2)}</td>
+    <td class="t-v t-y">${c.y.toFixed(2)}</td>
+    <td class="t-v t-b">${c.b.toFixed(2)}</td>
+    <td class="t-v t-tot ${over?'t-over':''}">${total.toFixed(2)}${over?' ⚠':''}</td>
+    <td class="t-acc-cell"><span class="t-acc-badge ${badgeCls}">${acc}</span></td>`;
+  tbody.appendChild(tr);
+});
+
+// ── Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const all = [...cardsEl.querySelectorAll('.card')];
+      setTimeout(() => e.target.classList.add('visible'),
+        all.indexOf(e.target) * 150);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.card').forEach(c => obs.observe(c));
+</script>
+</body>
+</html>
